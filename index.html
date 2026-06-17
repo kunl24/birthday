@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Happy 20th Birthday Pupul!</title>
+    <!-- Confetti Library -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+        body {
+            background-color: #1a1a1a; 
+            color: #fff;
+            text-align: center;
+            font-family: 'Arial', sans-serif;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            overflow-x: hidden;
+            
+            /* Smooth background transition */
+            transition: background-color 1.5s ease, color 1.5s ease;
+        }
+
+        /* The 'Baby Pink' theme (triggered exactly when firecrackers end) */
+        body.birthday-theme {
+            background-color: #FCE1E6; 
+            color: #333; 
+        }
+
+        body.birthday-theme #headline,
+        body.birthday-theme #message {
+            color: #333 !important;
+        }
+
+        #cake-container {
+            position: relative;
+            margin-top: 40px;
+            transition: transform 0.5s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        #cake {
+            width: 250px;
+            border-radius: 20px;
+            box-shadow: 0 0 30px rgba(245, 203, 110, 0.4);
+            position: relative;
+            z-index: 5; 
+        }
+
+        /* ----- [NEW] The "20" Digit Candles ----- */
+        #candles-wrapper {
+            position: absolute;
+            top: -75px; /* Sits exactly on top of the cake */
+            display: flex;
+            gap: 15px; /* Space between the 2 and the 0 */
+            z-index: 10;
+        }
+
+        .digit-candle {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+        }
+
+        .wax-number {
+            font-size: 80px;
+            font-weight: 900;
+            color: #fffde7; /* Creamy wax color */
+            text-shadow: 2px 2px 0px #e0e0e0, 4px 4px 0px #b0b0b0, 0 0 10px rgba(255,255,255,0.5); /* 3D wax effect */
+            line-height: 0.8;
+        }
+
+        .candle-wick {
+            width: 3px;
+            height: 12px;
+            background: #f1c40f; 
+            margin-bottom: -4px; /* Sinks slightly into the wax */
+            border-radius: 2px;
+            transition: background-color 0.5s ease-out; 
+            z-index: 11;
+        }
+
+        /* The burnt wick style */
+        .candle-wick.charred {
+            background: #222; 
+        }
+
+        .flame {
+            width: 18px;
+            height: 30px;
+            background: #ff9d00;
+            border-radius: 50% 50% 20% 20%;
+            position: absolute;
+            top: -28px; 
+            box-shadow: 0 0 20px #ff9d00, 0 0 50px #ff9d00;
+            animation: flicker 0.1s infinite alternate;
+            transition: opacity 0.5s ease-out;
+            z-index: 15; 
+        }
+
+        .flame.out {
+            opacity: 0;
+            pointer-events: none; 
+        }
+
+        @keyframes flicker {
+            0% { transform: scale(1) translateX(-50%); left: 50%; }
+            100% { transform: scale(1.1) translateX(-50%); left: 50%; background: #ffc107; }
+        }
+        /* ------------------------------------------- */
+
+        #message {
+            font-size: 20px;
+            margin-top: 15px;
+            color: #f5cb6e; 
+            padding: 0 20px;
+            transition: color 1.5s ease;
+        }
+        
+        #gallery {
+            display: none;
+            gap: 15px;
+            margin-top: 30px;
+            justify-content: center;
+            flex-wrap: wrap;
+            padding: 10px;
+            max-width: 90vw;
+        }
+        
+        .photo {
+            width: 120px;
+            height: 120px;
+            object-fit: cover;
+            border: 4px solid #fff;
+            border-radius: 8px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.5);
+            transform: scale(0);
+            transition: transform 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        
+        .photo.show {
+            transform: scale(1);
+            transform: rotate(calc(-5deg + 10deg * var(--rand)));
+        }
+    </style>
+</head>
+<body>
+
+    <h1 id="headline">Make a Wish, Pupul!</h1>
+    
+    <div id="cake-container">
+        
+        <!-- [NEW] "20" Digit Candles -->
+        <div id="candles-wrapper">
+            <!-- Digit 2 -->
+            <div class="digit-candle">
+                <div class="flame"></div>
+                <div class="candle-wick"></div>
+                <div class="wax-number">2</div>
+            </div>
+            <!-- Digit 0 -->
+            <div class="digit-candle">
+                <div class="flame"></div>
+                <div class="candle-wick"></div>
+                <div class="wax-number">0</div>
+            </div>
+        </div>
+
+        <!-- REPLACE WITH YOUR CAKE IMAGE LINK -->
+        <img id="cake" src="cake.jpg" alt="Butterscotch Cake">
+        
+    </div>
+
+    <!-- The 3 Pictures Gallery -->
+    <div id="gallery">
+        <img class="photo" style="--rand: 0.2;" src="pic1.jpeg" alt="Memory 1">
+        <img class="photo" style="--rand: 0.8;" src="pic2.jpeg" alt="Memory 2">
+        <img class="photo" style="--rand: 0.5;" src="pic3.jpeg" alt="Memory 3">
+    </div>
+
+    <p id="message">Tap anywhere, allow microphone access, and blow on your phone!</p>
+
+    <!-- Audio Files -->
+    <audio id="cheerAudio" src="wish.mp3"></audio>
+    <audio id="songAudio" src="song.mp3"></audio>
+
+    <script>
+        let audioContext;
+        let microphone;
+        let meter;
+
+        async function setupMic() {
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                microphone = audioContext.createMediaStreamSource(stream);
+                
+                const analyser = audioContext.createAnalyser();
+                analyser.fftSize = 512;
+                microphone.connect(analyser);
+
+                function detectBlow() {
+                    const dataArray = new Uint8Array(analyser.frequencyBinCount);
+                    analyser.getByteFrequencyData(dataArray);
+                    let sum = 0;
+                    for(let i = 0; i < dataArray.length; i++) { sum += dataArray[i]; }
+                    let averageVolume = sum / dataArray.length;
+
+                    if (averageVolume > 70) { triggerCelebration(); } 
+                    else { requestAnimationFrame(detectBlow); }
+                }
+                detectBlow();
+                document.getElementById('message').innerText = "Waiting for your wish... blow gently into the mic!";
+            } catch (err) {
+                document.getElementById('message').innerText = "Pupul, please allow mic access so you can blow out the candles!";
+            }
+        }
+
+        function triggerCelebration() {
+            // 1. Put out BOTH flames
+            const flames = document.querySelectorAll('.flame');
+            flames.forEach(flame => flame.classList.add('out'));
+
+            // 2. Char BOTH wicks (turn them black)
+            const wicks = document.querySelectorAll('.candle-wick');
+            wicks.forEach(wick => wick.classList.add('charred'));
+
+            document.getElementById('headline').innerText = "Happy 20th Birthday Pupul!!";
+            document.getElementById('message').innerText = "Wishing you the absolute best!";
+            
+            // Shrink cake slightly
+            document.getElementById('cake-container').style.transform = "scale(0.85)";
+
+            // 3. Play Clapping Audio
+            const cheer = document.getElementById('cheerAudio');
+            cheer.volume = 0.8;
+            cheer.play().catch(e => console.log("Audio play blocked"));
+
+            // 4. Trigger Firecrackers/Confetti
+            var duration = 10 * 1000; // Firecrackers last exactly 10 seconds
+            var end = Date.now() + duration;
+
+            (function frame() {
+                confetti({
+                    particleCount: 7, angle: 60, spread: 55, origin: { x: 0 },
+                    colors: ['#f5cb6e', '#ffffff', '#ff9d00', '#ff0000', '#00ff00']
+                });
+                confetti({
+                    particleCount: 7, angle: 120, spread: 55, origin: { x: 1 },
+                    colors: ['#f5cb6e', '#ffffff', '#ff9d00', '#ff0000', '#00ff00']
+                });
+                if (Date.now() < end) { requestAnimationFrame(frame); }
+            }());
+
+            // 5. Show the Photo Gallery (staggered)
+            document.getElementById('gallery').style.display = 'flex';
+            setTimeout(() => {
+                const photos = document.querySelectorAll('.photo');
+                photos.forEach((photo, index) => {
+                    setTimeout(() => { photo.classList.add('show'); }, index * 400);
+                });
+            }, 500);
+
+            // 6. Play Song 3 seconds in
+            setTimeout(() => {
+                const song = document.getElementById('songAudio');
+                song.volume = 1.0;
+                song.play().catch(e => console.log("Audio play blocked"));
+            }, 3000); 
+
+            // [MODIFIED] 7. CHANGE COLOR TO BABY PINK EXACTLY WHEN FIRECRACKERS STOP
+            // We use the same 'duration' variable (10000 ms) used for the confetti loop
+            setTimeout(() => {
+                document.body.classList.add('birthday-theme');
+            }, duration); 
+        }
+
+        document.body.addEventListener('click', () => {
+            if(!audioContext) setupMic();
+        }, { once: true });
+    </script>
+</body>
+</html>
